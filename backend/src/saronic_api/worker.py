@@ -27,6 +27,7 @@ from pathlib import Path
 from saronic_api.brev import BrevClient, BrevError, BrevInstance, BrevNameTaken, CliBrevClient
 from saronic_api.config import Settings
 from saronic_api.database import build_engine, check_database
+from saronic_api.log import configure_logging
 from saronic_api.sessions.models import is_managed_instance_name
 from saronic_api.sessions.service import apply_create_failure, apply_poll
 from saronic_api.sessions.status import MONITORED_STATUSES, TERMINAL_STATUSES
@@ -257,10 +258,7 @@ def run(worker: Worker, *, interval_s: float, beat: Callable[[], None], stop: th
 def main() -> int:
     """Start the worker. Returns 2 when `BREV_API_KEY` is missing."""
     settings = Settings()
-    logging.basicConfig(
-        level=settings.log_level.upper(),
-        format="%(asctime)s %(levelname)s %(name)s %(message)s",
-    )
+    configure_logging(settings)
     if settings.brev_api_key is None:
         logger.error("BREV_API_KEY is required for the worker")
         return 2

@@ -8,20 +8,19 @@ A Docker environment for NVIDIA Brev with a procedural harbor, floating boat,
 differential thrust, two onboard cameras, and a browser viewer. Pinned to Isaac
 Sim **6.1.0**. The default scene needs no external model downloads.
 
-## Run this feature on an existing Brev instance
+## Run on Brev
 
 The [Brev Launchable](https://brev.nvidia.com/launchable/deploy?launchableID=env-3KBxE5OmaRkasfoXEDUhXeFleBL)
 accepts a **SARONIC_REF** string parameter (a branch, tag or full 40-character
-commit SHA), defaulting to `main`. Enter
-`tanush/boat-harbor-simulation` to test this feature before it merges. After
-merging, the default `main` starts the harbor too.
+commit SHA), defaulting to `main`, which starts the harbor. Enter another
+branch name to test a feature before it merges.
 
 To update an existing GPU instance manually, open its terminal and run:
 
 ```bash
 cd ~/saronic-f26
-git fetch origin tanush/boat-harbor-simulation
-git switch --detach origin/tanush/boat-harbor-simulation
+git fetch origin main
+git switch --detach origin/main
 export ISAACSIM_HOST="<current Brev public IP>"
 ./scripts/check-host.sh
 ./scripts/start-harbor.sh
@@ -36,7 +35,7 @@ In **Boat controls**:
 - **Throttle:** 0 stops thrust; positive values move forward; negative values reverse.
 - **Steering:** positive turns port (+Y from the initial heading); negative turns starboard.
 - **Overview / Forward / Mast:** switch the viewport camera.
-- **Reset boat:** restores its initial pose and clears its velocity; slider values persist.
+- **Reset episode:** restores the initial poses, cameras, lighting and controls, and restarts the clock.
 - The normal Isaac Sim toolbar provides Play and Pause.
 
 The ports remain TCP `8210`, TCP `49100`, and UDP `47998`, restricted to your IP
@@ -60,7 +59,7 @@ own pinned revision; new feature branches should include this bootstrap refactor
 For manual branch selection on an existing instance:
 
 ```bash
-SARONIC_REF=tanush/boat-harbor-simulation bash scripts/brev-bootstrap.sh
+SARONIC_REF=<branch> bash scripts/brev-bootstrap.sh
 ```
 
 To configure a fresh Launchable, keep this repository as the Git source, add
@@ -81,9 +80,10 @@ and [container guide](https://docs.isaacsim.omniverse.nvidia.com/6.1.0/installat
 
 ### Report startup to the backend
 
-When the backend launches an instance it sets `SARONIC_BACKEND_URL`,
-`SARONIC_SESSION_ID`, and `SARONIC_API_KEY` as Launchable parameters.
-`scripts/brev-setup.sh` then reports `instance_up` and `container_built`. A
+Startup reporting is on when `SARONIC_BACKEND_URL`, `SARONIC_SESSION_ID`, and
+`SARONIC_API_KEY` are set on the instance. The backend worker passes only
+`SARONIC_REF` today, so instances it launches do not report yet. With them set,
+`scripts/brev-setup.sh` reports `instance_up` and `container_built`. A
 background watcher (`output/report-readiness.log`) reports `scene_loaded`,
 `physics_running`, and `cameras_ready` as the sim prints its `Harbor*:` startup
 markers, uploads the sim log as `isaac_launch`, and reports `ready` once the

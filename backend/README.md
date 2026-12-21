@@ -73,8 +73,10 @@ Set `SLACK_WEBHOOK_URL` to post a Slack message when the instance reports a fail
 delays the reporting instance. Failures the worker detects are not posted yet, and
 `deliver_stuck_alerts` (sessions with no new step for a while) is not scheduled yet.
 
-Nothing on the instance calls `/events` or `/logs` yet; the bootstrap needs to send
-them. They use the same `X-API-Key` as other routes.
+The instance's startup scripts call `/events` and `/logs` with the same `X-API-Key` as
+other routes, but only when `SARONIC_BACKEND_URL`, `SARONIC_SESSION_ID` and
+`SARONIC_API_KEY` are set there. The worker does not pass them yet (only `SARONIC_REF`),
+so instances it launches stay at `instance_up`.
 
 ## Layout
 
