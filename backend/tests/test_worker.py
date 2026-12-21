@@ -368,8 +368,11 @@ def test_main_refuses_without_brev_key(monkeypatch):
     monkeypatch.setattr(worker, "Settings", lambda: Settings(_env_file=None))
     build = Mock()
     monkeypatch.setattr(worker, "build_engine", build)
+    configure = Mock()
+    monkeypatch.setattr(worker, "configure_logging", configure)
     assert worker.main() == 2
     build.assert_not_called()
+    configure.assert_called_once()  # JSON logs, like the API
 
 
 def worker_settings(tmp_path, **overrides):
